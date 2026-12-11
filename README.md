@@ -1,27 +1,58 @@
-<div align="center">
-
-<img alt="LEO.AI — Civic intelligence, made human" src="./docs/assets/leo-banner.svg" width="100%"/>
+![An illustrated street in Andhra Pradesh, with a cyclist and a folded map after rainfall](docs/artwork/cover.webp)
 
 # LEO.AI
 
-**A multilingual, AI-assisted civic issue reporting prototype for India.**
+Describe a civic issue, review the suggested department and save a draft you can find again by tracking ID. LEO.AI is an independent browser-local prototype with English, Telugu and Hindi interface text. Official submission is a separate step.
 
-<p>
-  <img alt="React" src="https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white"/>
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white"/>
-  <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white"/>
-  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white"/>
-  <a href="https://github.com/svsramakrishnanaidu-rgb/leo-ai/actions/workflows/quality.yml"><img alt="Quality checks" src="https://github.com/svsramakrishnanaidu-rgb/leo-ai/actions/workflows/quality.yml/badge.svg"/></a>
-</p>
+[Project website](https://leo-ai-pi.vercel.app/) · [Run a sample lookup](#trace-a-demo-report) · [Engineering guide](ENGINEERING_GUIDE.md) · [Security notes](SECURITY.md)
 
-<a href="https://leo-ai-pi.vercel.app/"><img alt="Visit LEO.AI website" src="https://img.shields.io/badge/OPEN_WEB_APP-LEO.AI-0f766e?style=for-the-badge&logo=vercel&logoColor=white"/></a>
-<a href="https://github.com/svsramakrishnanaidu-rgb/leo-ai"><img alt="View source code" src="https://img.shields.io/badge/VIEW_SOURCE-GitHub-111827?style=for-the-badge&logo=github&logoColor=white"/></a>
+## From description to local report
 
-[Feature tour](#application-tour) · [Get started](#quick-start) · [Architecture](#how-it-works) · [Security](#security--data-handling)
+~~~mermaid
+flowchart TD
+    A["Describe a civic issue"] --> B{"Provider returns a classification?"}
+    B -->|Yes| C["Use the suggested category"]
+    B -->|No| D["Score local keywords"]
+    C --> E["Review department and draft"]
+    D --> E
+    E --> F["Save in this browser"]
+    F --> G["Find by tracking ID"]
+~~~
 
-</div>
+**How the fallback classifies a report.** It lowercases the description and gives each category one point per matching keyword. The highest positive score wins. Ties keep the first category encountered, and zero matches yield `other`. Priority is calculated separately. For example, “broken streetlight” matches the streetlight vocabulary even without an API key. [Classification logic](src/lib/ai.ts) · [Report form](src/pages/ReportPage.tsx)
 
----
+## Trace a demo report
+
+Use Node.js 24 in the repository root. This example reads the seeded reports and prints the timeline for a single tracking ID.
+
+~~~sh
+node examples/lookup-demo.mjs LEO-2026-1001
+~~~
+
+~~~text
+Demo report LEO-2026-1001: pothole (high)
+submitted → department_identified → under_review → work_started
+~~~
+
+Those four events are sample data. A new draft belongs to the browser and origin where it was saved. [Lookup program](examples/lookup-demo.mjs) · [Stored report format](src/lib/storage.ts) · [Tracking screen](src/pages/TrackPage.tsx)
+
+## Run the web app
+
+~~~sh
+npm ci
+npm run dev
+~~~
+
+Open the local address printed by Vite. Try a description in the report form, save it, then search its ID under **Track** in the same browser. The fallback works with the provider key unset. Vite exposes client-prefixed variables in the bundle, so keep production credentials server-side. [Local configuration](.env.example)
+
+| To explore | Start here |
+| --- | --- |
+| Labels for the three interface languages | [Translation dictionaries](src/lib/i18n.ts) |
+| Report creation and persistence | [Report screen](src/pages/ReportPage.tsx) and [storage functions](src/lib/storage.ts) |
+| Map and dashboard | [Map screen](src/pages/MapPage.tsx) and [dashboard](src/pages/DashboardPage.tsx) |
+
+<details>
+<summary>Full project reference, implementation notes and limitations</summary>
 
 ## Why LEO.AI?
 
@@ -152,3 +183,5 @@ Suggestions, issues and pull requests are welcome. See [CONTRIBUTING.md](./CONTR
 ## Engineering guide
 
 [Explore working mechanisms, architecture diagrams and acceptance criteria](ENGINEERING_GUIDE.md). The guide distinguishes documented functionality from proposed improvements and tests that still require execution.
+
+</details>
