@@ -106,7 +106,7 @@ export default function ReportPage() {
       categoryLabel: analysis.categoryLabel, department: analysis.department, departmentLabel: analysis.departmentLabel,
       priority: analysis.priority as Priority, status: 'submitted', location, latitude, longitude, landmark, language,
       submittedAt: now, updatedAt: now, requestedAction: complaint.requestedAction, supports: 0,
-      timeline: [{ status: 'submitted', label: 'Complaint submitted', timestamp: now }, { status: 'department_identified', label: `${analysis.departmentLabel} identified`, timestamp: now }],
+      timeline: [{ status: 'submitted', label: 'Draft saved locally', timestamp: now }, { status: 'department_identified', label: `${analysis.departmentLabel} identified`, timestamp: now }],
     })
     setTrackingId(id); setSubmitted(true)
   }

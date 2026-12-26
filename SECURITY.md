@@ -4,17 +4,14 @@
 
 LEO.AI is a community-built **prototype**, not a government-affiliated service. Its complaint records currently live in the user's browser via `localStorage`, and sample records demonstrate the interface. It is not suitable for production use with sensitive civic reports until backend storage, access controls, and privacy protections are implemented.
 
-## Important: AI API keys in frontend applications
+## Optional AI gateway
 
-The current implementation in `src/lib/ai.ts` and `src/lib/chatbot.ts` reads `import.meta.env.VITE_GROQ_API_KEY` and calls Groq directly from the browser.
+The default build uses local responses. Set VITE_ENABLE_AI=true only when an authenticated same-origin proxy is ready. This sends chat and report text to Groq. Inform users before enabling it.
 
-**Any variable prefixed with `VITE_` is exposed to client-side code. It cannot securely store a secret.**
-
-- Do **not** deploy this frontend with a real Groq API key in `VITE_GROQ_API_KEY`.
-- Do **not** commit an `.env` file or credentials.
-- If a real key was committed or deployed to a public browser bundle, **revoke/rotate it**.
-- For production, add a trusted server or serverless endpoint that stores `GROQ_API_KEY` as a server-only secret and proxies requests with authentication, input validation, rate limits, and usage controls.
-- Local fallback classification and chat do not require any key.
+1. Run `node server/gateway.mjs` with server-only GROQ_API_KEY and a separate random LEO_PROXY_TOKEN of at least 32 characters. Never expose either value through Vite.
+2. Route POST /api/ai to 127.0.0.1:8787 only after checking the user's session and origin. Strip incoming Authorization and inject Bearer followed by the proxy token upstream. Keep the gateway private. Use HTTPS and enforce per-user limits at the proxy.
+3. The gateway enforces an additional 20 requests per minute per process. Missing credentials or provider failures leave local fallback available. Disable the switch and rebuild to roll back.
+4. Revoke any previously browser-exposed keys, including keys in older deployments. Clear cached builds and redeploy. Run `node --test server/gateway.test.mjs` with no provider credentials.
 
 ## Data handling
 

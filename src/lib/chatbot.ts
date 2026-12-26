@@ -3,8 +3,7 @@
  * Connects to the same API key used for issue analysis
  */
 
-const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY || ''
-const GROQ_MODEL = 'openai/gpt-oss-120b'
+const remoteEnabled = import.meta.env.VITE_ENABLE_AI === 'true'
 
 export interface ChatMessage {
   role: 'user' | 'assistant' | 'system'
@@ -48,27 +47,24 @@ export async function chatWithLeo(
   language: string = 'en'
 ): Promise<string> {
   // Local fallback responses if API unavailable
-  if (!GROQ_API_KEY) {
+  if (!remoteEnabled) {
     return getLocalResponse(messages[messages.length - 1]?.content || '')
   }
 
   try {
     const langNote = language === 'te' ? 'Respond in Telugu.' : language === 'hi' ? 'Respond in Hindi.' : ''
 
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const response = await fetch('/api/ai', {
       method: 'POST',
+      signal: AbortSignal.timeout(18000),
       headers: {
-        'Authorization': `Bearer ${GROQ_API_KEY}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: GROQ_MODEL,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT + (langNote ? `\n\n${langNote}` : '') },
           ...messages.slice(-20), // Keep last 20 messages for context
         ],
-        temperature: 0.7,
-        max_tokens: 800,
       }),
     })
 

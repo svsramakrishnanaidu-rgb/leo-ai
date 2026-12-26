@@ -1,7 +1,6 @@
 import type { AiAnalysis, IssueCategory, Priority } from '../types'
 
-const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY || ''
-const GROQ_MODEL = 'openai/gpt-oss-120b'
+const remoteEnabled = import.meta.env.VITE_ENABLE_AI === 'true'
 
 const CATEGORY_DEPARTMENTS: Record<IssueCategory, string> = {
   pothole: 'Municipal Engineering Department',
@@ -85,7 +84,7 @@ function localClassify(text: string): AiAnalysis {
 }
 
 async function groqClassify(text: string, language: string): Promise<AiAnalysis | null> {
-  if (!GROQ_API_KEY) return null
+  if (!remoteEnabled) return null
 
   try {
     const langName = language === 'te' ? 'Telugu' : language === 'hi' ? 'Hindi' : 'English'
@@ -125,18 +124,16 @@ Return ONLY valid JSON:
   "requestedAction": "Specific action requested from the department"
 }`
 
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const response = await fetch('/api/ai', {
       method: 'POST',
+      signal: AbortSignal.timeout(18000),
       headers: {
-        'Authorization': `Bearer ${GROQ_API_KEY}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: GROQ_MODEL,
         messages: [
           { role: 'user', content: `${systemPrompt}\n\nIssue: "${text}"\n\nRespond with JSON only:` },
         ],
-        temperature: 0.3,
         response_format: { type: 'json_object' },
       }),
     })
@@ -188,7 +185,7 @@ export async function generateComplaint(data: {
   priority: string
   language: string
 }): Promise<{ title: string; body: string; requestedAction: string }> {
-  if (!GROQ_API_KEY) {
+  if (!remoteEnabled) {
     return {
       title: `${data.category.charAt(0).toUpperCase() + data.category.slice(1).replace('_', ' ')} - ${data.location}`,
       body: `To,\nThe Officer concerned,\n${data.department}\n\nSubject: Complaint regarding ${data.category.replace('_', ' ')}\n\nRespected Sir/Madam,\n\nI wish to bring to your attention the following civic issue:\n\n${data.text}\n\nLocation: ${data.location}\nPriority: ${data.priority.toUpperCase()}\n\nThe above issue requires immediate attention as it affects public safety and convenience. I request you to kindly look into this matter and take necessary action at the earliest.\n\nThank you.\n\nYours faithfully,\n[Your Name]\n[Contact Number]\n\nDate: ${new Date().toLocaleDateString('en-IN')}`,
@@ -199,14 +196,13 @@ export async function generateComplaint(data: {
   try {
     const langName = data.language === 'te' ? 'Telugu' : data.language === 'hi' ? 'Hindi' : 'English'
 
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const response = await fetch('/api/ai', {
       method: 'POST',
+      signal: AbortSignal.timeout(18000),
       headers: {
-        'Authorization': `Bearer ${GROQ_API_KEY}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: GROQ_MODEL,
         messages: [
           {
             role: 'user',
@@ -223,7 +219,6 @@ Write a complete, professional complaint suitable for government submission. Inc
 Return JSON: { "title": "short subject", "body": "full complaint text", "requestedAction": "specific action requested" }`,
           },
         ],
-        temperature: 0.4,
         response_format: { type: 'json_object' },
       }),
     })

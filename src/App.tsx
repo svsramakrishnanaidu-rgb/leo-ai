@@ -23,6 +23,9 @@ export default function App() {
       <div className="relative z-10 min-h-screen flex flex-col main-content">
         <Navbar />
         <main className="flex-1">
+          <p className="bg-violet-50 text-violet-950 py-3 px-5 text-center text-sm">
+            Demo only · Drafts are saved in this browser. {import.meta.env.VITE_ENABLE_AI === 'true' && 'Remote AI sends chat and report text to Groq.'} Map pins and status updates are examples. Nothing is filed with the government.
+          </p>
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/report" element={<ReportPage />} />

@@ -110,7 +110,7 @@ Open the local URL printed by Vite.
 
 No key is required to explore the UI or local fallback behavior.
 
-**Never put a production Groq API key in a `VITE_*` variable.** Vite exposes these values in the client bundle, so users of a deployed website can extract them. The current prototype's optional Groq integration makes requests from the browser, and **must be moved behind a server-side API or edge function before deploying with a real secret**. Do not commit `.env` or secrets, and rotate any key that has already been exposed.
+AI defaults to local processing. See [gateway setup](SECURITY.md) before enabling remote processing. Rotate any key exposed in previous builds.
 
 For details, see [SECURITY.md](./SECURITY.md).
 
@@ -119,7 +119,7 @@ For details, see [SECURITY.md](./SECURITY.md).
 ```text
 Browser (React + TypeScript)
   ├─ Report → classify issue → draft complaint
-  │    ├─ Groq (optional; current prototype uses browser-side requests)
+  │    ├─ Groq (optional; authenticated server gateway)
   │    └─ Local keyword-based fallback
   ├─ Track / Dashboard / Map → read browser-local report data
   ├─ Map & location search → Leaflet / OpenStreetMap / Nominatim

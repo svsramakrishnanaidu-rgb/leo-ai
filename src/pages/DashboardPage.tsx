@@ -22,8 +22,8 @@ export default function DashboardPage() {
   const allComplaints = useMemo(() => {
     const user = getAllComplaints()
     const demo = getDemoComplaints()
-    const merged = [...user]
-    demo.forEach(d => { if (!merged.find(m => m.trackingId === d.trackingId)) merged.push(d) })
+    const merged = user.map(c => ({ ...c, origin: 'Local draft' }))
+    demo.forEach(d => { if (!merged.find(m => m.trackingId === d.trackingId)) merged.push({ ...d, origin: 'Demo' }) })
     return merged
   }, [])
 
@@ -153,7 +153,7 @@ export default function DashboardPage() {
                 <tbody>
                   {complaints.slice(0, 10).map((c) => (
                     <tr key={c.id}>
-                      <td className="font-mono text-[12px] text-[#8B8DA3]">{c.trackingId}</td>
+                      <td className="font-mono text-[12px] text-[#8B8DA3]">{c.trackingId}<div>{c.origin}</div></td>
                       <td className="text-[13px] text-[#111129] max-w-[220px] truncate hidden sm:table-cell">{c.title}</td>
                       <td className="text-[13px] text-[#5F617A]">{c.categoryLabel}</td>
                       <td>
