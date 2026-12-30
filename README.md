@@ -1,6 +1,22 @@
-![An illustrated street in Andhra Pradesh, with a cyclist and a folded map after rainfall](docs/artwork/cover.webp)
-
 # LEO.AI
+
+**Civic reporting** · React · TypeScript
+
+<table>
+<tr>
+<td width="48%" valign="top"><img src="docs/artwork/cover.webp" alt="An illustrated street in Andhra Pradesh, with a cyclist and a folded map after rainfall" width="100%"></td>
+<td width="52%" valign="top">
+<h3>Project overview</h3>
+<p>Independent browser-local prototype</p>
+<p>Trace the seeded report before creating a local draft.</p>
+<p><a href="src/lib/ai.ts">Classification</a> · <a href="examples/lookup-demo.mjs">Example report</a></p>
+<p><a href="ENGINEERING_GUIDE.md">Engineering notes</a> · <a href="https://github.com/svsramakrishnanaidu-rgb/leo-ai/actions">Build history</a></p>
+</td></tr>
+</table>
+
+[Demo report](#trace-a-demo-report) · [Application tour](#application-tour) · [Security](SECURITY.md)
+
+---
 
 Describe a civic issue, review the suggested department and save a draft you can find again by tracking ID. LEO.AI is an independent browser-local prototype with English, Telugu and Hindi interface text. Official submission is a separate step.
 
